@@ -1,10 +1,10 @@
-# [Project name]
+# Inventario Pro
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+App de gestión de inventario para negocios venezolanos: productos, ventas multi-producto con tasa BCV, y dashboard en tiempo real.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
@@ -16,29 +16,44 @@ _Replace the heading above with the project's name, and this line with one sente
 - pnpm workspaces, Node.js 24, TypeScript 5.9
 - API: Express 5
 - DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
+- Validation: Zod (import from `zod` or `@workspace/api-zod`, NOT `zod/v4` — esbuild can't resolve the subpath)
 - API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- Build: esbuild (ESM bundle)
+- Frontend: React + Vite + Wouter + TanStack Query + shadcn/ui
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- DB schema: `lib/db/src/schema/` (products, sales, sale_items, bcv_rate)
+- API spec: `lib/api-spec/openapi.yaml`
+- Generated hooks: `lib/api-client-react/src/generated/`
+- Generated Zod schemas: `lib/api-zod/src/generated/`
+- API routes: `artifacts/api-server/src/routes/`
+- Frontend pages: `artifacts/inventario/src/pages/`
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Sales use an invoice header (`sales` table) + line items (`sale_items` table) for multi-product support
+- `sale_items.product_id` uses SET NULL on delete — product deletions don't break sales history; `product_name` is snapshotted at sale time
+- All prices stored as `numeric` strings in DB, converted to `Number()` in API responses
+- API routes use generated Zod schemas from `@workspace/api-zod` for input validation (no inline zod imports in routes)
+- BCV rate upsert: single row updated in place; creates new row if none exists
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Dashboard** (`/`): ventas del día, valor del inventario en USD/Bs, alertas de stock bajo, top productos
+- **Productos** (`/productos`): CRUD completo con edición de stock inline
+- **Ventas** (`/ventas`): registro de facturas multi-producto con conversión BCV automática, historial con desglose
+- **Configuración** (`/configuracion`): actualización de la tasa BCV
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- UI completamente en español
+- Solo 5 productos de prueba en la base de datos
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Never import from `zod/v4` in api-server routes — esbuild can't resolve it. Use `@workspace/api-zod` generated schemas instead.
+- After any spec change, run codegen before restarting the API server workflow.
 
 ## Pointers
 

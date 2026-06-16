@@ -1,0 +1,1 @@
+- [zod/v4 esbuild error](zod-esbuild.md) — api-server routes must never import from `zod/v4`; use `@workspace/api-zod` generated schemas instead
